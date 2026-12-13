@@ -8,8 +8,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   body {
     overflow: hidden;
-    background: #1a1512;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #140f0c;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     touch-action: none;
   }
   canvas {
@@ -24,49 +24,51 @@
     transform: translateX(-50%);
     display: flex;
     gap: 10px;
-    background: rgba(38, 27, 20, 0.78);
-    backdrop-filter: blur(8px);
+    background: rgba(34, 23, 17, 0.82);
+    backdrop-filter: blur(10px);
     padding: 10px 16px;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 220, 180, 0.22);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    border-radius: 22px;
+    border: 1px solid rgba(255, 220, 185, 0.25);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     z-index: 10;
     flex-wrap: wrap;
     justify-content: center;
   }
   button {
-    background: linear-gradient(180deg, #5c402e 0%, #422c1e 100%);
-    color: #fff3e6;
-    border: 1px solid rgba(255, 215, 175, 0.3);
-    padding: 8px 14px;
-    border-radius: 14px;
+    background: linear-gradient(180deg, #634431 0%, #452d1f 100%);
+    color: #fff5eb;
+    border: 1px solid rgba(255, 220, 185, 0.32);
+    padding: 9px 15px;
+    border-radius: 15px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.12s, background 0.15s;
+    transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
     display: flex;
     align-items: center;
     gap: 6px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
   }
   button:hover {
-    background: linear-gradient(180deg, #6e4e39 0%, #523827 100%);
-    transform: translateY(-1px);
+    background: linear-gradient(180deg, #78543d 0%, #573928 100%);
+    transform: translateY(-2px);
   }
   button:active {
-    transform: scale(0.95);
+    transform: scale(0.94);
   }
   .hint {
     position: fixed;
-    bottom: 12px;
+    bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
-    color: rgba(255, 235, 215, 0.65);
+    color: rgba(255, 238, 220, 0.72);
     font-size: 13px;
-    background: rgba(25, 18, 14, 0.55);
-    padding: 5px 14px;
-    border-radius: 12px;
+    background: rgba(24, 16, 12, 0.65);
+    padding: 6px 16px;
+    border-radius: 14px;
     pointer-events: none;
     text-align: center;
+    border: 1px solid rgba(255, 220, 185, 0.12);
   }
 </style>
 </head>
@@ -75,11 +77,11 @@
 <div class="ui-bar">
   <button id="btnAddBunny">🐰 Призвать кролика</button>
   <button id="btnCarrot">🥕 Дать морковку</button>
-  <button id="btnBall">🧶 Пнуть мячик</button>
+  <button id="btnBall">🧶 Пнуть клубок</button>
   <button id="btnSound">🔊 Звук: ВКЛ</button>
 </div>
 
-<div class="hint">Хватайте и подбрасывайте кроликов, мячик и морковки мышкой или пальцем!</div>
+<div class="hint">Хватайте и подбрасывайте кроликов, клубок и морковки мышкой или пальцем!</div>
 <canvas id="scene"></canvas>
 
 <script>
@@ -88,12 +90,12 @@ const ctx = canvas.getContext('2d');
 
 let W = canvas.width = window.innerWidth;
 let H = canvas.height = window.innerHeight;
-let FLOOR_Y = H - 75;
+let FLOOR_Y = H - 82;
 
 window.addEventListener('resize', () => {
   W = canvas.width = window.innerWidth;
   H = canvas.height = window.innerHeight;
-  FLOOR_Y = H - 75;
+  FLOOR_Y = H - 82;
 });
 
 // ================= ПЛЮШЕВЫЙ СИНТЕЗАТОР ЗВУКОВ =================
@@ -110,7 +112,7 @@ function initAudio() {
 }
 
 const PlushSound = {
-  squeak(pitch = 520) {
+  squeak(pitch = 540) {
     if (!soundEnabled) return;
     initAudio();
     const now = audioCtx.currentTime;
@@ -118,15 +120,31 @@ const PlushSound = {
     const gain = audioCtx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(pitch, now);
-    osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.08);
-    osc.frequency.exponentialRampToValueAtTime(pitch * 0.9, now + 0.18);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.07);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 0.92, now + 0.16);
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.08, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+    gain.gain.linearRampToValueAtTime(0.075, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.2);
+    osc.stop(now + 0.18);
+  },
+  hop() {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(230, now + 0.08);
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
   },
   thud(intensity = 1) {
     if (!soundEnabled) return;
@@ -135,21 +153,21 @@ const PlushSound = {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(135, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
-    const vol = Math.min(0.16, 0.05 * intensity);
+    osc.frequency.setValueAtTime(125, now);
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.15);
+    const vol = Math.min(0.18, 0.055 * intensity);
     gain.gain.setValueAtTime(vol, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.16);
+    osc.stop(now + 0.17);
   },
   crunch() {
     if (!soundEnabled) return;
     initAudio();
     const now = audioCtx.currentTime;
-    const bufferSize = audioCtx.sampleRate * 0.07;
+    const bufferSize = audioCtx.sampleRate * 0.065;
     const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
@@ -159,10 +177,10 @@ const PlushSound = {
     noise.buffer = buffer;
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.value = 1400 + Math.random() * 500;
+    filter.frequency.value = 1500 + Math.random() * 450;
     const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.07, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    gain.gain.setValueAtTime(0.065, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
     noise.connect(filter);
     filter.connect(gain);
     gain.connect(audioCtx.destination);
@@ -175,9 +193,9 @@ const PlushSound = {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(190, now);
-    osc.frequency.exponentialRampToValueAtTime(340, now + 0.12);
-    gain.gain.setValueAtTime(0.07, now);
+    osc.frequency.setValueAtTime(185, now);
+    osc.frequency.exponentialRampToValueAtTime(330, now + 0.12);
+    gain.gain.setValueAtTime(0.065, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -193,22 +211,22 @@ document.getElementById('btnSound').addEventListener('click', (e) => {
 });
 
 // ================= СНЕГ ЗА ОКНОМ =================
-const snowflakes = Array.from({ length: 75 }, () => ({
+const snowflakes = Array.from({ length: 85 }, () => ({
   x: Math.random() * 2000,
   y: Math.random() * 1000,
-  r: 1.5 + Math.random() * 2.5,
-  speedY: 0.5 + Math.random() * 1.1,
+  r: 1.4 + Math.random() * 2.6,
+  speedY: 0.45 + Math.random() * 1.0,
   drift: Math.random() * Math.PI * 2
 }));
 
-// ================= ОКРАСЫ КРОЛИКОВ =================
+// ================= КРАСИВЫЕ ОКРАСЫ КРОЛИКОВ =================
 const BUNNY_PALETTES = [
-  { body: '#f7f3ee', belly: '#ffffff', ear: '#e6dcd3', innerEar: '#f5c6cb', nose: '#e5989b', patch: null },
-  { body: '#d8b496', belly: '#f5e6d8', ear: '#b88c6a', innerEar: '#eab8b8', nose: '#c97b7b', patch: '#a67653' },
-  { body: '#9ea3a8', belly: '#d8dce0', ear: '#7c8187', innerEar: '#dfaeb4', nose: '#8c6d73', patch: null },
-  { body: '#f2d0a9', belly: '#fff5eb', ear: '#d9a773', innerEar: '#f2b8b8', nose: '#d48484', patch: '#ffffff' },
-  { body: '#5c4d46', belly: '#8a766c', ear: '#423630', innerEar: '#c98e95', nose: '#a86b72', patch: '#f5ebe0' },
-  { body: '#e8d5c4', belly: '#fcf7f2', ear: '#8c6d58', innerEar: '#ebbabf', nose: '#c77d82', patch: '#8c6d58' }
+  { body: '#fbf8f4', shade: '#e8dfd5', belly: '#ffffff', ear: '#ede3d9', innerEar: '#f7c5cc', nose: '#e5989b', patch: null, cheek: '#fad2d8' },
+  { body: '#deb896', shade: '#c29874', belly: '#f7eadc', ear: '#b88a65', innerEar: '#ebb4b8', nose: '#c97b7b', patch: '#a87854', cheek: '#f2b8b8' },
+  { body: '#a6abb0', shade: '#868b91', belly: '#e1e4e8', ear: '#7c8187', innerEar: '#dfaeb4', nose: '#8c6d73', patch: '#ffffff', cheek: '#e8b5bc' },
+  { body: '#f5d4ad', shade: '#dbb58a', belly: '#fff7ed', ear: '#d9a56e', innerEar: '#f2b8b8', nose: '#d48484', patch: '#ffffff', cheek: '#f7c1c1' },
+  { body: '#594a43', shade: '#40342e', belly: '#8f7b71', ear: '#423630', innerEar: '#c98e95', nose: '#a86b72', patch: '#f7ede2', cheek: '#b87d84' },
+  { body: '#ebd8c8', shade: '#cfb9a7', belly: '#fcf8f5', ear: '#8f6e58', innerEar: '#ebbabf', nose: '#c77d82', patch: '#8f6e58', cheek: '#f2bfc4' }
 ];
 
 // ================= ОБЪЕКТЫ МИРА =================
@@ -218,8 +236,8 @@ const particles = [];
 
 const ball = {
   x: W * 0.5,
-  y: FLOOR_Y - 120,
-  vx: 3,
+  y: FLOOR_Y - 140,
+  vx: 3.5,
   vy: 0,
   r: 22,
   angle: 0,
@@ -229,10 +247,10 @@ const ball = {
 function spawnParticles(x, y, type, count = 5) {
   for (let i = 0; i < count; i++) {
     particles.push({
-      x: x + (Math.random() - 0.5) * 20,
-      y: y + (Math.random() - 0.5) * 15,
-      vx: (Math.random() - 0.5) * 2.5,
-      vy: -1 - Math.random() * 2,
+      x: x + (Math.random() - 0.5) * 24,
+      y: y + (Math.random() - 0.5) * 16,
+      vx: (Math.random() - 0.5) * 2.4,
+      vy: -1.1 - Math.random() * 2.1,
       life: 1,
       type
     });
@@ -245,93 +263,170 @@ class Bunny {
     this.y = y;
     this.vx = 0;
     this.vy = 0;
-    this.r = 34;
+    this.r = 36;
     this.palette = BUNNY_PALETTES[paletteIndex % BUNNY_PALETTES.length];
     this.dir = Math.random() < 0.5 ? 1 : -1;
-    this.state = 'idle'; // idle, hop, groom, sleep, binky, eat, cuddle, play
-    this.stateTimer = 60 + Math.random() * 120;
+
+    // Состояния: idle, hop, look_up, groom, sleep, binky, roll, eat, groom_friend, happy
+    this.state = 'idle';
+    this.stateTimer = 50 + Math.random() * 100;
+    this.hopPause = 0; // пауза между прыжками для реалистичного ритма «прыг — присел — прыг»
+
+    // Параметры динамичной анимации
     this.animTime = Math.random() * 100;
     this.squashX = 1;
     this.squashY = 1;
-    this.earSwing = 0;
+    this.bodyPitch = 0;     // наклон корпуса в полете и при падении
+    this.rollAngle = 0;     // угол переката
+    this.standUpProgress = 0; // стойка на задних лапках (0..1)
+    this.earAngle = 0;
+    this.earVel = 0;
+    this.legExtend = 0;     // вытягивание лапок в прыжке
     this.noseTwitch = 0;
-    this.blinkTimer = 80 + Math.random() * 150;
+    this.blinkTimer = 70 + Math.random() * 150;
     this.isBlinking = false;
     this.dragging = false;
-    this.partner = null;
-    this.targetCarrot = null;
     this.eatCooldown = 0;
   }
 
   setState(newState, duration = 120) {
     this.state = newState;
     this.stateTimer = duration;
+    if (newState !== 'roll') this.rollAngle = 0;
+  }
+
+  doJump(vx, vy) {
+    this.vx = vx;
+    this.vy = vy;
+    this.squashX = 0.78;
+    this.squashY = 1.26;
+    this.earVel = -0.18;
+    PlushSound.hop();
   }
 
   update() {
-    this.animTime += 0.12;
-    this.noseTwitch = Math.sin(this.animTime * 2.8) * 1.4;
+    this.animTime += 0.14;
+    this.noseTwitch = Math.sin(this.animTime * 3.1) * 1.5;
 
-    // Моргание естественными глазками
+    // Моргание глазками
     this.blinkTimer--;
     if (this.blinkTimer <= 0) {
       this.isBlinking = !this.isBlinking;
-      this.blinkTimer = this.isBlinking ? 9 : (90 + Math.random() * 180);
+      this.blinkTimer = this.isBlinking ? 8 : (85 + Math.random() * 160);
     }
 
-    // Плавное возвращение формы (squash & stretch)
-    this.squashX += (1 - this.squashX) * 0.15;
-    this.squashY += (1 - this.squashY) * 0.15;
+    // Упругая пружина формы тела (Squash & Stretch)
+    this.squashX += (1 - this.squashX) * 0.18;
+    this.squashY += (1 - this.squashY) * 0.18;
 
+    // Плавный переход в стойку на задних лапках
+    const targetStand = (this.state === 'look_up') ? 1 : 0;
+    this.standUpProgress += (targetStand - this.standUpProgress) * 0.14;
+
+    // Перетаскивание мышкой/пальцем
     if (this.dragging) {
-      this.earSwing = Math.sin(this.animTime * 2) * 0.35;
+      this.bodyPitch += (Math.max(-0.5, Math.min(0.5, -this.vx * 0.04)) - this.bodyPitch) * 0.2;
+      this.legExtend += (0.8 - this.legExtend) * 0.2;
+      // Физика маятника для ушек при болтании в воздухе
+      const targetEar = -0.35 + Math.sin(this.animTime * 2.5) * 0.25;
+      this.earVel += (targetEar - this.earAngle) * 0.15;
+      this.earVel *= 0.82;
+      this.earAngle += this.earVel;
       return;
     }
 
-    // Гравитация
-    const onGround = this.y >= FLOOR_Y - this.r - 1;
-    if (!onGround) {
-      this.vy += 0.65;
+    const groundY = FLOOR_Y - this.r;
+    const inAir = this.y < groundY - 0.5 || this.vy < 0;
+
+    // ================= ФИЗИКА ГРАВИТАЦИИ, ПОЛЕТА И ПАДЕНИЯ =================
+    if (inAir) {
+      // Реалистичная гравитация с ускорением падения
+      const gravity = this.vy > 0 ? 0.78 : 0.65;
+      this.vy += gravity;
       this.x += this.vx;
       this.y += this.vy;
-      this.earSwing = Math.max(-0.5, Math.min(0.6, -this.vy * 0.04));
 
-      if (this.y >= FLOOR_Y - this.r) {
-        this.y = FLOOR_Y - this.r;
-        if (this.vy > 3.5) {
-          this.squashX = 1.24;
-          this.squashY = 0.78;
-          PlushSound.thud(this.vy / 8);
+      // Динамика в воздухе: корпус наклоняется по траектории (взлет вверх -> падение носом вниз)
+      const desiredPitch = Math.max(-0.55, Math.min(0.65, this.vy * 0.048));
+      this.bodyPitch += (desiredPitch - this.bodyPitch) * 0.18;
+
+      // Вытягивание задних лапок в прыжке
+      this.legExtend += (1 - this.legExtend) * 0.2;
+
+      // Ушки развеваются от встречного потока воздуха при падении!
+      const airEarTarget = Math.max(-0.95, Math.min(0.45, -this.vy * 0.075));
+      this.earVel += (airEarTarget - this.earAngle) * 0.22;
+      this.earVel *= 0.78;
+      this.earAngle += this.earVel;
+
+      // Вытягивание тела при быстром падении
+      if (this.vy > 6) {
+        this.squashX = Math.max(0.82, 1 - (this.vy - 6) * 0.014);
+        this.squashY = Math.min(1.22, 1 + (this.vy - 6) * 0.016);
+      }
+
+      // Приземление на пол
+      if (this.y >= groundY) {
+        this.y = groundY;
+        const impactSpeed = this.vy;
+
+        // Сильное приплющивание при падении с высоты + отскок ушей
+        const squashAmount = Math.min(0.36, impactSpeed * 0.026);
+        this.squashX = 1 + squashAmount;
+        this.squashY = 1 - squashAmount * 0.85;
+        this.earVel = Math.min(0.45, impactSpeed * 0.035); // ушки падают вперед по инерции
+
+        if (impactSpeed > 4.5) {
+          PlushSound.thud(impactSpeed / 7);
+          spawnParticles(this.x, FLOOR_Y - 4, 'dust', Math.min(6, Math.floor(impactSpeed / 2.5)));
         }
-        this.vy = 0;
-        this.vx *= 0.5;
+
+        // Небольшой упругий микро-отскок при сильном падении
+        if (impactSpeed > 13) {
+          this.vy = -impactSpeed * 0.24;
+          this.vx *= 0.65;
+        } else {
+          this.vy = 0;
+          this.vx *= 0.45;
+          this.hopPause = 8 + Math.floor(Math.random() * 8); // короткая пауза перед следующим прыжком
+        }
       }
     } else {
-      this.y = FLOOR_Y - this.r;
-      this.vx *= 0.82;
+      // На земле
+      this.y = groundY;
+      this.vx *= 0.76;
       this.x += this.vx;
-      this.earSwing += (Math.sin(this.animTime * 0.7) * 0.08 - this.earSwing) * 0.15;
+      this.bodyPitch += (0 - this.bodyPitch) * 0.25;
+      this.legExtend += (0 - this.legExtend) * 0.25;
+
+      // Пружина ушей в покое
+      const idleEar = Math.sin(this.animTime * 0.6) * 0.06;
+      this.earVel += (idleEar - this.earAngle) * 0.14;
+      this.earVel *= 0.8;
+      this.earAngle += this.earVel;
     }
 
-    // Стены комнаты
-    if (this.x < this.r + 25) {
-      this.x = this.r + 25;
-      this.vx = Math.abs(this.vx) * 0.6;
+    // Отскок от левой и правой стен комнаты
+    if (this.x < this.r + 28) {
+      this.x = this.r + 28;
+      this.vx = Math.abs(this.vx) * 0.65;
       this.dir = 1;
-    } else if (this.x > W - this.r - 25) {
-      this.x = W - this.r - 25;
-      this.vx = -Math.abs(this.vx) * 0.6;
+    } else if (this.x > W - this.r - 28) {
+      this.x = W - this.r - 28;
+      this.vx = -Math.abs(this.vx) * 0.65;
       this.dir = -1;
     }
 
-    if (!onGround) return;
+    if (inAir) return;
 
-    // 1. Поиск морковки, если она есть поблизости
+    // ================= ДЕЙСТВИЯ НА ЗЕМЛЕ =================
+
+    // 1. Поиск и поедание морковки
     if (carrots.length > 0 && this.state !== 'sleep') {
       let nearest = null;
-      let minDist = 420;
+      let minDist = 460;
       for (const c of carrots) {
-        if (c.y >= FLOOR_Y - 25) {
+        if (c.y >= FLOOR_Y - 28) {
           const d = Math.abs(c.x - this.x);
           if (d < minDist) {
             minDist = d;
@@ -340,33 +435,34 @@ class Bunny {
         }
       }
       if (nearest) {
-        this.targetCarrot = nearest;
         this.dir = nearest.x > this.x ? 1 : -1;
-        if (minDist > 36) {
+        if (minDist > 38) {
           this.state = 'hop';
-          if (Math.abs(this.vx) < 0.5) {
-            this.vx = this.dir * 3.4;
-            this.vy = -5.2;
-            this.squashX = 0.86;
-            this.squashY = 1.16;
-            PlushSound.thud(0.45);
+          if (this.hopPause > 0) {
+            this.hopPause--;
+            // Подготовка к прыжку (легкое приседание)
+            this.squashX = 1.08;
+            this.squashY = 0.92;
+          } else {
+            this.doJump(this.dir * 5.2, -7.2);
           }
         } else {
           this.state = 'eat';
           this.eatCooldown--;
           if (this.eatCooldown <= 0) {
             nearest.bites--;
-            this.eatCooldown = 28;
-            this.squashX = 1.1;
-            this.squashY = 0.92;
+            this.eatCooldown = 24;
+            this.squashX = 1.12;
+            this.squashY = 0.9;
             PlushSound.crunch();
-            spawnParticles(nearest.x, nearest.y - 5, 'crumb', 3);
+            spawnParticles(nearest.x, nearest.y - 6, 'crumb', 3);
             if (nearest.bites <= 0) {
               const idx = carrots.indexOf(nearest);
               if (idx !== -1) carrots.splice(idx, 1);
-              spawnParticles(this.x, this.y - 35, 'heart', 3);
-              PlushSound.squeak(620);
-              this.setState('idle', 80);
+              spawnParticles(this.x, this.y - 38, 'heart', 4);
+              PlushSound.squeak(640);
+              this.setState('binky', 45);
+              this.doJump((Math.random() - 0.5) * 4, -9.5);
             }
           }
         }
@@ -374,232 +470,327 @@ class Bunny {
       }
     }
 
-    // 2. Игра с мячиком, если мяч катится рядом
+    // 2. Самостоятельная игра с мячиком-клубком
     const distToBall = Math.hypot(ball.x - this.x, ball.y - this.y);
-    if (distToBall < 75 && !ball.dragging && this.state !== 'sleep' && Math.random() < 0.08) {
+    if (distToBall < 82 && !ball.dragging && this.state !== 'sleep' && Math.random() < 0.09) {
       this.dir = ball.x > this.x ? 1 : -1;
-      ball.vx = this.dir * (6 + Math.random() * 4);
-      ball.vy = -6 - Math.random() * 3;
-      this.vy = -4.5;
-      this.squashX = 0.85;
-      this.squashY = 1.18;
+      ball.vx = this.dir * (7.5 + Math.random() * 4.5);
+      ball.vy = -7.5 - Math.random() * 3.5;
+      this.doJump(this.dir * 2.5, -6.5);
       PlushSound.boing();
-      spawnParticles(ball.x, ball.y, 'sparkle', 3);
+      spawnParticles(ball.x, ball.y, 'sparkle', 4);
     }
 
-    // 3. Таймер текущего поведения и взаимодействие с другими кроликами
+    // 3. Выбор следующего поведения и интерактив друг с другом
     this.stateTimer--;
     if (this.stateTimer <= 0) {
-      // Проверка соседа рядом для интерактива
       let neighbor = null;
       for (const other of bunnies) {
-        if (other !== this && Math.abs(other.x - this.x) < 95 && Math.abs(other.y - this.y) < 30) {
+        if (other !== this && Math.abs(other.x - this.x) < 105 && Math.abs(other.y - this.y) < 35) {
           neighbor = other;
           break;
         }
       }
 
-      if (neighbor && Math.random() < 0.55) {
+      if (neighbor && Math.random() < 0.58) {
         this.dir = neighbor.x > this.x ? 1 : -1;
         neighbor.dir = -this.dir;
-        const interaction = Math.random();
-        if (interaction < 0.45) {
-          // Обмен носиками и вылизывание ушек
+        const act = Math.random();
+        if (act < 0.4) {
+          // Вылизывание ушек друга
           this.setState('groom_friend', 110);
           neighbor.setState('happy', 110);
-          PlushSound.squeak(560 + Math.random() * 120);
-          spawnParticles((this.x + neighbor.x) / 2, this.y - 35, 'heart', 3);
+          PlushSound.squeak(560 + Math.random() * 130);
+          spawnParticles((this.x + neighbor.x) / 2, this.y - 36, 'heart', 3);
+        } else if (act < 0.72) {
+          // Синхронный радостный подпрыг (бинки!)
+          this.setState('binky', 45);
+          neighbor.setState('binky', 45);
+          this.doJump(-this.dir * 3.5, -9.2);
+          neighbor.doJump(this.dir * 3.5, -9.2);
+          PlushSound.squeak(690);
+          spawnParticles((this.x + neighbor.x) / 2, this.y - 40, 'heart', 4);
         } else {
-          // Совместный уютный сон бок о бок
-          this.setState('sleep', 240);
-          neighbor.setState('sleep', 240);
-          PlushSound.squeak(440);
+          // Совместный уютный сон
+          this.setState('sleep', 250);
+          neighbor.setState('sleep', 250);
+          PlushSound.squeak(430);
         }
       } else {
         const roll = Math.random();
-        if (roll < 0.35) {
-          // Прыжки по комнате
+        if (roll < 0.36) {
+          // Ритмичные прыжки по комнате
           this.dir = Math.random() < 0.5 ? 1 : -1;
-          this.setState('hop', 70 + Math.random() * 70);
-        } else if (roll < 0.55) {
-          // Умывание лапками
-          this.setState('groom', 100 + Math.random() * 60);
+          this.setState('hop', 90 + Math.random() * 90);
+          this.hopPause = 4;
+        } else if (roll < 0.52) {
+          // Встать столбиком на задние лапки и оглядеться
+          this.setState('look_up', 85 + Math.random() * 50);
+          PlushSound.squeak(590);
         } else if (roll < 0.68) {
-          // Радостный подпрыг (бинки!)
-          this.setState('binky', 50);
-          this.vy = -8.5;
-          this.vx = (Math.random() - 0.5) * 5;
-          this.squashX = 0.8;
-          this.squashY = 1.25;
-          PlushSound.squeak(680);
-          spawnParticles(this.x, this.y - 30, 'heart', 2);
-        } else if (roll < 0.82) {
-          // Спокойный сон
-          this.setState('sleep', 180 + Math.random() * 140);
+          // Умывание мордочки и ушек
+          this.setState('groom', 100 + Math.random() * 60);
+        } else if (roll < 0.78) {
+          // Веселый перекат (кувырок на спинке)
+          this.dir = Math.random() < 0.5 ? 1 : -1;
+          this.setState('roll', 48);
+          this.vx = this.dir * 5.5;
+          PlushSound.squeak(630);
+        } else if (roll < 0.88) {
+          // Бинки — высокий прыжок от радости
+          this.setState('binky', 45);
+          this.doJump((Math.random() - 0.5) * 6, -10.5);
+          PlushSound.squeak(710);
+          spawnParticles(this.x, this.y - 32, 'heart', 3);
         } else {
-          this.setState('idle', 70 + Math.random() * 90);
+          // Спокойный сон
+          this.setState('sleep', 190 + Math.random() * 140);
         }
       }
     }
 
     // Выполнение активного состояния на земле
     if (this.state === 'hop') {
-      if (Math.abs(this.vx) < 0.4) {
-        if (Math.random() < 0.08) this.dir *= -1;
-        this.vx = this.dir * (3.2 + Math.random() * 1.5);
-        this.vy = -5.5 - Math.random() * 1.5;
-        this.squashX = 0.86;
-        this.squashY = 1.16;
-        PlushSound.thud(0.4);
+      if (this.hopPause > 0) {
+        this.hopPause--;
+        // Легкое приседание перед толчком
+        if (this.hopPause < 5) {
+          this.squashX = 1.1;
+          this.squashY = 0.9;
+        }
+      } else {
+        if (Math.random() < 0.12) this.dir *= -1;
+        const jumpPowerX = 4.6 + Math.random() * 2.2;
+        const jumpPowerY = -6.8 - Math.random() * 2.2;
+        this.doJump(this.dir * jumpPowerX, jumpPowerY);
       }
+    } else if (this.state === 'roll') {
+      this.vx = this.dir * 4.8;
+      this.rollAngle += 0.26;
+      this.earAngle = 0.4;
     } else if (this.state === 'sleep') {
       if (Math.random() < 0.025) {
-        spawnParticles(this.x + this.dir * 12, this.y - 26, 'zzz', 1);
+        spawnParticles(this.x + this.dir * 14, this.y - 28, 'zzz', 1);
       }
     }
   }
 
   draw() {
     ctx.save();
+
+    // Тень на полу (уменьшается и бледнеет, когда кролик высоко в прыжке!)
+    const heightAboveFloor = Math.max(0, (FLOOR_Y - this.r) - this.y);
+    const shadowScale = Math.max(0.35, 1 - heightAboveFloor / 320);
+    ctx.fillStyle = `rgba(18, 10, 6, ${0.32 * shadowScale})`;
+    ctx.beginPath();
+    ctx.ellipse(this.x, FLOOR_Y - 1, 34 * shadowScale, 7.5 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Опорная точка у стоп кролика для естественного сжатия/растяжения
     ctx.translate(this.x, this.y + this.r);
     ctx.scale(this.dir * this.squashX, this.squashY);
+
+    // Центр тела для поворотов в полете или перекате
     ctx.translate(0, -this.r);
+    if (this.state === 'roll') {
+      ctx.rotate(this.rollAngle);
+    } else {
+      ctx.rotate(this.bodyPitch - this.standUpProgress * 0.42);
+    }
 
-    // Мягкая тень на полу
-    ctx.fillStyle = 'rgba(20, 12, 8, 0.28)';
-    ctx.beginPath();
-    ctx.ellipse(0, this.r - 1, 32, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Пушистый хвостик сзади
-    ctx.fillStyle = this.palette.belly;
-    ctx.beginPath();
-    ctx.arc(-28, 12, 11, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Дальнее висячее ухо
+    // 1. Дальнее висячее ухо
     ctx.save();
-    ctx.translate(6, -16);
-    ctx.rotate(-0.18 + this.earSwing * 0.7);
+    ctx.translate(12 - this.standUpProgress * 4, -15 - this.standUpProgress * 8);
+    ctx.rotate(-0.15 + this.earAngle * 0.75 + this.standUpProgress * 0.35);
     ctx.fillStyle = this.palette.ear;
     ctx.beginPath();
-    ctx.ellipse(-4, 20, 8, 22, 0.15, 0, Math.PI * 2);
+    ctx.ellipse(-3, 21, 8, 22, 0.14, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Задняя лапка
+    // 2. Дальняя задняя лапка
+    ctx.save();
+    ctx.translate(-12, 26);
+    ctx.rotate(this.legExtend * 0.55);
+    ctx.fillStyle = this.palette.shade;
+    ctx.beginPath();
+    ctx.ellipse(-2 - this.legExtend * 6, 1, 13, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 3. Пушистый хвостик-помпон
+    const tailBob = Math.sin(this.animTime * 2) * 1.2;
     ctx.fillStyle = this.palette.belly;
     ctx.beginPath();
-    ctx.ellipse(-10, 27, 13, 7, 0, 0, Math.PI * 2);
+    ctx.arc(-29, 11 + tailBob, 11.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = this.palette.shade;
+    ctx.beginPath();
+    ctx.arc(-30, 14 + tailBob, 8, 0.3, 2.8);
     ctx.fill();
 
-    // Тело кролика (пухлое, мягкое)
+    // 4. Основное пухлое тело с мягким объемом
     ctx.fillStyle = this.palette.body;
     ctx.beginPath();
-    ctx.ellipse(-4, 10, 29, 23, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(-4, 9, 30, 24, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Мягкая нижняя тень на корпусе
+    ctx.fillStyle = this.palette.shade;
+    ctx.beginPath();
+    ctx.ellipse(-4, 15, 28, 17, -0.04, 0.1, Math.PI - 0.1);
     ctx.fill();
 
     // Пятнышко на спинке (если есть в окрасе)
     if (this.palette.patch) {
       ctx.fillStyle = this.palette.patch;
       ctx.beginPath();
-      ctx.ellipse(-10, 2, 14, 10, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(-11, -1, 15, 10, -0.22, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Светлый животик
+    // Светлый пушистый животик
     ctx.fillStyle = this.palette.belly;
     ctx.beginPath();
-    ctx.ellipse(6, 16, 17, 13, 0.1, 0, Math.PI * 2);
+    ctx.ellipse(7, 15, 18, 14, 0.12, 0, Math.PI * 2);
     ctx.fill();
 
-    // Передние лапки (анимируются при умывании или еде)
-    const pawOffset = (this.state === 'groom' || this.state === 'groom_friend')
-      ? Math.sin(this.animTime * 3) * 6 - 10
-      : (this.state === 'eat' ? Math.sin(this.animTime * 4) * 3 - 4 : 0);
-
+    // 5. Ближняя задняя лапка (динамично вытягивается в прыжке!)
+    ctx.save();
+    ctx.translate(-9, 27);
+    ctx.rotate(this.legExtend * 0.65);
     ctx.fillStyle = this.palette.belly;
     ctx.beginPath();
-    ctx.ellipse(16, 25 + pawOffset, 8, 6, 0.2, 0, Math.PI * 2);
+    ctx.ellipse(-2 - this.legExtend * 8, 1, 14.5, 7, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(100, 80, 70, 0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
 
-    // Голова
-    const headBob = (this.state === 'eat' || this.state === 'groom_friend')
-      ? Math.sin(this.animTime * 3.5) * 3
-      : (this.state === 'sleep' ? 5 : 0);
+    // 6. Передние лапки (анимируются в прыжке, при умывании и еде)
+    let pawY = 25;
+    let pawX = 16;
+    let pawRot = 0.2 - this.legExtend * 0.5;
+    if (this.state === 'groom' || this.state === 'groom_friend') {
+      pawY = 11 + Math.sin(this.animTime * 3.5) * 5;
+      pawX = 21;
+      pawRot = -0.6;
+    } else if (this.state === 'eat') {
+      pawY = 19 + Math.sin(this.animTime * 4.5) * 3;
+      pawX = 19;
+    } else if (this.state === 'look_up') {
+      pawY = 13 + Math.sin(this.animTime * 2) * 2;
+      pawX = 19;
+      pawRot = -0.4;
+    }
 
     ctx.save();
-    ctx.translate(16, -6 + headBob);
+    ctx.translate(pawX, pawY);
+    ctx.rotate(pawRot);
+    ctx.fillStyle = this.palette.belly;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 8.5, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 7. Голова кролика
+    const headBob = (this.state === 'eat' || this.state === 'groom_friend')
+      ? Math.sin(this.animTime * 4) * 3.2
+      : (this.state === 'sleep' ? 5.5 : 0);
+
+    ctx.save();
+    ctx.translate(17, -7 + headBob);
+    ctx.rotate(this.standUpProgress * 0.35);
 
     // Основа головы
     ctx.fillStyle = this.palette.body;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 20, 18, 0.05, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 21, 18.5, 0.06, 0, Math.PI * 2);
     ctx.fill();
 
     // Пухлая щечка
     ctx.fillStyle = this.palette.belly;
     ctx.beginPath();
-    ctx.ellipse(6, 5, 11, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(7, 5.5, 11.5, 8.5, 0.05, 0, Math.PI * 2);
     ctx.fill();
 
-    // Естественный неброский глазик (спокойный, не мультяшно-огромный)
-    ctx.fillStyle = '#2b211e';
+    // Нежный румянец на щечке
+    ctx.fillStyle = this.palette.cheek;
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath();
+    ctx.ellipse(6, 4.5, 4.5, 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Естественный милый глазик
     if (this.isBlinking || this.state === 'sleep' || this.state === 'happy') {
       ctx.strokeStyle = '#3b2e2a';
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       if (this.state === 'happy') {
-        ctx.arc(6, -2, 3.2, Math.PI, 0);
+        ctx.arc(6.5, -2, 3.4, Math.PI + 0.2, -0.2);
       } else {
-        ctx.moveTo(3, -1);
-        ctx.lineTo(9, -1);
+        ctx.moveTo(3.5, -1);
+        ctx.lineTo(9.5, -1);
       }
       ctx.stroke();
     } else {
+      ctx.fillStyle = '#291f1c';
       ctx.beginPath();
-      ctx.arc(6, -2, 2.7, 0, Math.PI * 2);
+      ctx.arc(6.5, -2, 2.9, 0, Math.PI * 2);
       ctx.fill();
-      // Крошечный естественный отблеск
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      // Мягкий блик
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
       ctx.beginPath();
-      ctx.arc(6.8, -2.8, 0.9, 0, Math.PI * 2);
+      ctx.arc(7.4, -2.9, 1.0, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Двигающийся носик и естественный ротик
+    const ny = 2 + this.noseTwitch * 0.45;
     ctx.fillStyle = this.palette.nose;
     ctx.beginPath();
-    ctx.ellipse(19, 2 + this.noseTwitch * 0.4, 2.6, 2, 0, 0, Math.PI * 2);
+    ctx.ellipse(20, ny, 2.8, 2.1, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = '#6e5652';
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = 1.35;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(18.5, 4 + this.noseTwitch * 0.4);
-    ctx.quadraticCurveTo(16, 7, 13, 6.5);
+    ctx.moveTo(19.5, ny + 2);
+    ctx.quadraticCurveTo(16.5, ny + 5.2, 13.5, ny + 4.5);
     ctx.stroke();
 
-    // Усики
-    ctx.strokeStyle = 'rgba(90, 75, 65, 0.35)';
+    // Тонкие усики
+    ctx.strokeStyle = 'rgba(85, 70, 60, 0.32)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(14, 4); ctx.lineTo(4, 2);
-    ctx.moveTo(14, 6); ctx.lineTo(4, 7);
+    ctx.moveTo(14, 4); ctx.lineTo(3, 2);
+    ctx.moveTo(14, 6.5); ctx.lineTo(3, 7.5);
     ctx.stroke();
 
-    // Ближнее красивое висячее ухо
+    // 8. Ближнее красивое висячее ухо с розовой серединкой
     ctx.save();
     ctx.translate(-6, -11);
-    ctx.rotate(0.15 + this.earSwing);
+    ctx.rotate(0.14 + this.earAngle);
+
+    // Внешняя часть уха
     ctx.fillStyle = this.palette.ear;
     ctx.beginPath();
-    ctx.ellipse(-2, 21, 8.5, 23, 0.12, 0, Math.PI * 2);
+    ctx.ellipse(-2, 22, 9, 24, 0.1, 0, Math.PI * 2);
     ctx.fill();
 
+    // Мягкий контур уха
+    ctx.strokeStyle = this.palette.shade;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Внутренняя розовая часть уха
     ctx.fillStyle = this.palette.innerEar;
     ctx.beginPath();
-    ctx.ellipse(-1, 22, 4.2, 16, 0.12, 0, Math.PI * 2);
+    ctx.ellipse(-1, 23, 4.5, 17, 0.1, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -608,9 +799,9 @@ class Bunny {
   }
 }
 
-// Создаем первых 4 кроликов
+// Создаем 4 стартовых кроликов
 for (let i = 0; i < 4; i++) {
-  bunnies.push(new Bunny(W * (0.25 + i * 0.16), FLOOR_Y - 60, i));
+  bunnies.push(new Bunny(W * (0.24 + i * 0.17), FLOOR_Y - 90, i));
 }
 
 // ================= КНОПКИ ИНТЕРФЕЙСА =================
@@ -618,16 +809,16 @@ document.getElementById('btnAddBunny').addEventListener('click', () => {
   if (bunnies.length >= 12) {
     bunnies.shift();
   }
-  const b = new Bunny(W * (0.2 + Math.random() * 0.6), 120, Math.floor(Math.random() * BUNNY_PALETTES.length));
+  const b = new Bunny(W * (0.2 + Math.random() * 0.6), 110, Math.floor(Math.random() * BUNNY_PALETTES.length));
   bunnies.push(b);
-  PlushSound.squeak(650);
+  PlushSound.squeak(660);
   spawnParticles(b.x, b.y, 'sparkle', 6);
 });
 
 document.getElementById('btnCarrot').addEventListener('click', () => {
   carrots.push({
     x: W * (0.2 + Math.random() * 0.6),
-    y: 110,
+    y: 100,
     vy: 0,
     bites: 5,
     dragging: false
@@ -636,8 +827,8 @@ document.getElementById('btnCarrot').addEventListener('click', () => {
 });
 
 document.getElementById('btnBall').addEventListener('click', () => {
-  ball.vx = (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 5);
-  ball.vy = -10 - Math.random() * 4;
+  ball.vx = (Math.random() < 0.5 ? -1 : 1) * (9 + Math.random() * 5);
+  ball.vy = -11 - Math.random() * 4;
   PlushSound.boing();
 });
 
@@ -660,8 +851,7 @@ function onDown(e) {
   lastPointerX = pos.x;
   lastPointerY = pos.y;
 
-  // Проверяем мячик
-  if (Math.hypot(pos.x - ball.x, pos.y - ball.y) < ball.r + 12) {
+  if (Math.hypot(pos.x - ball.x, pos.y - ball.y) < ball.r + 14) {
     draggedItem = ball;
     dragType = 'ball';
     ball.dragging = true;
@@ -671,10 +861,9 @@ function onDown(e) {
     return;
   }
 
-  // Проверяем морковки
   for (let i = carrots.length - 1; i >= 0; i--) {
     const c = carrots[i];
-    if (Math.hypot(pos.x - c.x, pos.y - c.y) < 30) {
+    if (Math.hypot(pos.x - c.x, pos.y - c.y) < 32) {
       draggedItem = c;
       dragType = 'carrot';
       c.dragging = true;
@@ -683,19 +872,18 @@ function onDown(e) {
     }
   }
 
-  // Проверяем кроликов
   for (let i = bunnies.length - 1; i >= 0; i--) {
     const b = bunnies[i];
-    if (Math.hypot(pos.x - b.x, pos.y - b.y) < b.r + 14) {
+    if (Math.hypot(pos.x - b.x, pos.y - b.y) < b.r + 16) {
       draggedItem = b;
       dragType = 'bunny';
       b.dragging = true;
       b.vx = 0;
       b.vy = 0;
-      b.squashX = 0.88;
-      b.squashY = 1.14;
+      b.squashX = 0.86;
+      b.squashY = 1.16;
       PlushSound.squeak(580 + Math.random() * 140);
-      spawnParticles(b.x, b.y - 25, 'heart', 2);
+      spawnParticles(b.x, b.y - 28, 'heart', 2);
       return;
     }
   }
@@ -709,8 +897,8 @@ function onMove(e) {
 
   draggedItem.x = pos.x;
   draggedItem.y = Math.min(FLOOR_Y - 15, pos.y);
-  draggedItem.vx = dx * 0.85;
-  draggedItem.vy = dy * 0.85;
+  draggedItem.vx = dx * 0.9;
+  draggedItem.vy = dy * 0.9;
 
   if (dragType === 'bunny' && Math.abs(dx) > 2) {
     draggedItem.dir = dx > 0 ? 1 : -1;
@@ -738,45 +926,43 @@ window.addEventListener('touchend', onUp);
 
 // ================= ОТРИСОВКА УЮТНОЙ НОЧНОЙ КОМНАТЫ =================
 function drawRoom() {
-  // Теплые деревянные стены комнаты
   const wallGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
-  wallGrad.addColorStop(0, '#3a271d');
-  wallGrad.addColorStop(1, '#54392a');
+  wallGrad.addColorStop(0, '#362319');
+  wallGrad.addColorStop(1, '#523627');
   ctx.fillStyle = wallGrad;
   ctx.fillRect(0, 0, W, FLOOR_Y);
 
-  // Вертикальные рейки обоев/панелей
-  ctx.fillStyle = 'rgba(25, 15, 10, 0.16)';
-  for (let x = 0; x < W; x += 65) {
+  // Деревянные панели на стене
+  ctx.fillStyle = 'rgba(20, 12, 8, 0.18)';
+  for (let x = 0; x < W; x += 68) {
     ctx.fillRect(x, 0, 3, FLOOR_Y);
   }
 
-  // Большое панорамное окно по центру
-  const winW = Math.min(460, W * 0.62);
-  const winH = Math.min(280, H * 0.44);
+  // Панорамное окно
+  const winW = Math.min(480, W * 0.64);
+  const winH = Math.min(290, H * 0.45);
   const winX = (W - winW) / 2;
   const winY = Math.max(78, H * 0.14);
 
-  // Ночное зимнее небо за окном
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(winX, winY, winW, winH, 14);
+  ctx.roundRect(winX, winY, winW, winH, 16);
   ctx.clip();
 
   const skyGrad = ctx.createLinearGradient(0, winY, 0, winY + winH);
-  skyGrad.addColorStop(0, '#091124');
-  skyGrad.addColorStop(1, '#182b49');
+  skyGrad.addColorStop(0, '#081021');
+  skyGrad.addColorStop(1, '#182c4d');
   ctx.fillStyle = skyGrad;
   ctx.fillRect(winX, winY, winW, winH);
 
-  // Луна и звезды
+  // Луна
   ctx.fillStyle = '#fff8dc';
   ctx.beginPath();
   ctx.arc(winX + winW * 0.78, winY + winH * 0.25, 22, 0, Math.PI * 2);
   ctx.fill();
 
-  // Заснеженные холмы и елочки вдалеке
-  ctx.fillStyle = '#1f3554';
+  // Сугробы за окном
+  ctx.fillStyle = '#1f3657';
   ctx.beginPath();
   ctx.moveTo(winX, winY + winH);
   ctx.lineTo(winX, winY + winH * 0.72);
@@ -784,8 +970,8 @@ function drawRoom() {
   ctx.lineTo(winX + winW, winY + winH);
   ctx.fill();
 
-  // Падающий снег за окном
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  // Падающий снег
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
   for (const s of snowflakes) {
     s.y += s.speedY;
     s.drift += 0.02;
@@ -802,14 +988,13 @@ function drawRoom() {
   }
   ctx.restore();
 
-  // Деревянная рама окна
-  ctx.strokeStyle = '#2b1b12';
+  // Рама окна
+  ctx.strokeStyle = '#291910';
   ctx.lineWidth = 10;
   ctx.beginPath();
-  ctx.roundRect(winX, winY, winW, winH, 14);
+  ctx.roundRect(winX, winY, winW, winH, 16);
   ctx.stroke();
 
-  // Переплет окна
   ctx.lineWidth = 6;
   ctx.beginPath();
   ctx.moveTo(winX + winW / 2, winY);
@@ -818,8 +1003,8 @@ function drawRoom() {
   ctx.lineTo(winX + winW, winY + winH * 0.55);
   ctx.stroke();
 
-  // Теплая гирлянда над окном
-  ctx.strokeStyle = '#241811';
+  // Гирлянда
+  ctx.strokeStyle = '#21150e';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(winX - 20, winY - 6);
@@ -833,24 +1018,24 @@ function drawRoom() {
     const by = (winY - 6) + Math.sin(t * Math.PI) * 12;
     ctx.fillStyle = i % 2 === 0 ? '#ffd166' : '#ff9f1c';
     ctx.beginPath();
-    ctx.arc(bx, by + 4, 4, 0, Math.PI * 2);
+    ctx.arc(bx, by + 4, 4.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Деревянный пол и плинтус
-  ctx.fillStyle = '#2c1c13';
+  // Плинтус и пол
+  ctx.fillStyle = '#2b1b12';
   ctx.fillRect(0, FLOOR_Y - 14, W, 14);
 
   const floorGrad = ctx.createLinearGradient(0, FLOOR_Y, 0, H);
   floorGrad.addColorStop(0, '#6e4933');
-  floorGrad.addColorStop(1, '#472d1e');
+  floorGrad.addColorStop(1, '#452b1c');
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
 
-  // Мягкий овальный коврик в центре
+  // Мягкий коврик
   ctx.fillStyle = '#8c3b3b';
   ctx.beginPath();
-  ctx.ellipse(W * 0.5, FLOOR_Y + 34, Math.min(280, W * 0.36), 24, 0, 0, Math.PI * 2);
+  ctx.ellipse(W * 0.5, FLOOR_Y + 36, Math.min(290, W * 0.37), 25, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#d4a373';
   ctx.lineWidth = 3;
@@ -859,17 +1044,16 @@ function drawRoom() {
 
 // ================= ОТРИСОВКА МЯЧИКА, МОРКОВОК И ЧАСТИЦ =================
 function updateAndDrawProps() {
-  // Мячик-клубок
   if (!ball.dragging) {
-    ball.vy += 0.55;
+    ball.vy += 0.58;
     ball.x += ball.vx;
     ball.y += ball.vy;
-    ball.angle += ball.vx * 0.04;
+    ball.angle += ball.vx * 0.045;
 
     if (ball.y >= FLOOR_Y - ball.r) {
       ball.y = FLOOR_Y - ball.r;
       if (ball.vy > 2.5) PlushSound.boing();
-      ball.vy = -ball.vy * 0.68;
+      ball.vy = -ball.vy * 0.7;
       ball.vx *= 0.94;
       if (Math.abs(ball.vy) < 1) ball.vy = 0;
     }
@@ -881,6 +1065,14 @@ function updateAndDrawProps() {
       ball.vx = -Math.abs(ball.vx) * 0.8;
     }
   }
+
+  // Тень мячика
+  const ballH = Math.max(0, (FLOOR_Y - ball.r) - ball.y);
+  const bScale = Math.max(0.4, 1 - ballH / 300);
+  ctx.fillStyle = `rgba(18, 10, 6, ${0.28 * bScale})`;
+  ctx.beginPath();
+  ctx.ellipse(ball.x, FLOOR_Y - 1, ball.r * bScale, 5 * bScale, 0, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.save();
   ctx.translate(ball.x, ball.y);
@@ -901,7 +1093,7 @@ function updateAndDrawProps() {
   // Морковки
   for (const c of carrots) {
     if (!c.dragging) {
-      c.vy += 0.5;
+      c.vy += 0.55;
       c.y += c.vy;
       if (c.y >= FLOOR_Y - 10) {
         c.y = FLOOR_Y - 10;
@@ -913,14 +1105,12 @@ function updateAndDrawProps() {
     const scale = 0.55 + (c.bites / 5) * 0.45;
     ctx.scale(scale, scale);
 
-    // Ботва
     ctx.fillStyle = '#52b788';
     ctx.beginPath();
     ctx.ellipse(-18, -4, 9, 4, -0.4, 0, Math.PI * 2);
     ctx.ellipse(-18, 3, 9, 4, 0.4, 0, Math.PI * 2);
     ctx.fill();
 
-    // Морковка
     ctx.fillStyle = '#f77f00';
     ctx.beginPath();
     ctx.moveTo(-14, -7);
@@ -931,7 +1121,7 @@ function updateAndDrawProps() {
     ctx.restore();
   }
 
-  // Частицы (сердечки, крошки, сон Zzz)
+  // Частицы
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx;
@@ -954,6 +1144,11 @@ function updateAndDrawProps() {
       ctx.fillStyle = '#f77f00';
       ctx.beginPath();
       ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.type === 'dust') {
+      ctx.fillStyle = 'rgba(245, 230, 215, 0.6)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5 * p.life, 0, Math.PI * 2);
       ctx.fill();
     } else {
       ctx.fillText('✨', p.x, p.y);
